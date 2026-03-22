@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Plugin } from "vite";
+import { normalizePath, type Plugin } from "vite";
 import rsc from "@vitejs/plugin-rsc";
 import { buildApp } from "../build/buildApp";
 import { serverPlugin } from "./server";
@@ -186,13 +186,13 @@ export default function funstackStatic(
         if (id === "\0virtual:funstack/entries") {
           if (isMultiEntry) {
             // Re-export the user's entries module
-            return `export { default } from "${resolvedEntriesModule}";`;
+            return `export { default } from "${normalizePath(resolvedEntriesModule)}";`;
           }
           // Synthesize a single-entry array from root+app
           const { root, app } = JSON.parse(resolvedEntriesModule);
           return [
-            `import Root from "${root}";`,
-            `import App from "${app}";`,
+            `import Root from "${normalizePath(root)}";`,
+            `import App from "${normalizePath(app)}";`,
             `export default function getEntries() {`,
             `  return [{ path: "index.html", root: { default: Root }, app: { default: App } }];`,
             `}`,
@@ -206,7 +206,7 @@ export default function funstackStatic(
         }
         if (id === "\0virtual:funstack/client-init") {
           if (resolvedClientInitEntry) {
-            return `import "${resolvedClientInitEntry}";`;
+            return `import "${normalizePath(resolvedClientInitEntry)}";`;
           }
           return "";
         }
